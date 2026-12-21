@@ -98,16 +98,18 @@ a.book:hover,a.book:focus-visible{transform:perspective(700px) rotateX(0deg) tra
 .soon .dai{left:50%;top:7%;transform:translateX(-50%)}
 .stamp{position:absolute;right:7%;bottom:5%;border:2px solid var(--shu);color:var(--shu);font:800 14px "Shippori Mincho",serif;padding:4px 8px;border-radius:4px;transform:rotate(-8deg);background:rgba(246,239,223,.85);z-index:1}
 .soon{filter:saturate(.8)}
+.serbook .cover{aspect-ratio:1050/1490}
+.rack.shelf1{grid-template-columns:repeat(auto-fill,minmax(min(200px,46%),1fr))}
 .shopnote{margin:22px 0 0;color:#cdbb98;font-size:14px}
 </style>
 <main class="shop" id="shop">
   <div class="wrap">
     <div class="series">
-      <h2>谷の道しるべ<small>甲州から谷へ ― 街道ものがたり</small></h2>
+      <h2>シリーズの棚<small>表紙を押すと、そのシリーズの話が並んでいます</small></h2>
       <span class="count" id="count"></span>
     </div>
-    <div class="rack" id="rack"></div>
-    <p class="shopnote">朗読帖『谷の道しるべ』の五つの話を、コミックにしています。</p>
+    <div class="rack shelf1" id="rack"></div>
+    <p class="shopnote">朗読帖の物語を、音声つきのコミックにしています。シリーズは、これから増えていきます。</p>
   </div>
 </main>
 
@@ -122,26 +124,16 @@ footer a{display:inline-block;margin-top:10px;border:1px solid #5a4630;border-ra
 
 <script>
 {
-// ── 棚に並べる本：新しい話ができたら、ここに1冊ぶん書き足す ──
-const BASE='https://yoshi0213saku-spec.github.io/';
-const BOOKS=[
-  {no:'第一話',title:'鈴の音',season:'春',cover:'covers/1.jpg',url:BASE+'komic_suzunone/'},
-  {no:'第二話',title:'石に刻む',season:'秋',cover:'covers/2.jpg',url:BASE+'komic_mekureru/',sub:'石工の源三が道しるべに仮名を刻んだ夜'},
-  {no:'第三話',title:'峠の茶屋',season:'冬',cover:'covers/3.jpg',url:BASE+'komic_tougenochaya/'},
-  {no:'第四話',title:'背負い荷',season:'春',cover:'covers/4.jpg',url:BASE+'komic_shoini/'},
-  {no:'第五話',title:'道はつづく',season:'秋',cover:'covers/5.jpg',url:BASE+'komic_michiwatsuzuku/'}
+// ── 棚に並べるシリーズ：新しいシリーズができたら、ここに1冊ぶん書き足す ──
+const SERIES=[
+  {title:'谷の道しるべ',sub:'甲州から谷へ ― 街道ものがたり',count:'全五話',cover:'covers/tani.jpg',url:'tani/'}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
-$('#rack').innerHTML=BOOKS.map(b=>{
-  const dai=`<span class="dai"><small>${esc(b.no)}</small>${esc(b.title)}</span>`;
-  const cap=`<span class="cap"><b>${esc(b.no)}　${esc(b.title)}</b><span>${esc(b.sub||(b.season+'の話'))}</span></span>`;
-  return b.url
-    ?`<div class="slot"><a class="book" href="${esc(b.url)}"><span class="cover"><img src="${esc(b.cover)}" alt="${esc(b.title)}の表紙" loading="lazy">${dai}</span></a><span class="ledge"></span>${cap}</div>`
-    :`<div class="slot soon"><span class="book" aria-disabled="true"><span class="cover">${dai}<span class="stamp">準備中</span></span></span><span class="ledge"></span>${cap}</div>`;
-}).join('');
-const ready=BOOKS.filter(b=>b.url).length;
-$('#count').textContent=`全${BOOKS.length}話のうち ${ready}話 公開中`;
+$('#rack').innerHTML=SERIES.map(b=>
+  `<div class="slot serbook"><a class="book" href="${esc(b.url)}"><span class="cover"><img src="${esc(b.cover)}" alt="${esc(b.title)}の表紙" loading="lazy"></span></a><span class="ledge"></span><span class="cap"><b>${esc(b.title)}</b><span>${esc(b.sub)}　${esc(b.count)}</span></span></div>`
+).join('');
+$('#count').textContent=`${SERIES.length}シリーズ`;
 
 // 暖簾をくぐる
 function enter(){$('#noren').classList.add('open');setTimeout(()=>$('#shop').scrollIntoView({behavior:'smooth'}),450)}
